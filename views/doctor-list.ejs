@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Navbar -->
+      <%- include('partials/navbar') %>
+
+      <!-- Alert Banners -->
+      <%- include('partials/alerts') %>
+
+      <!-- Breadcrumbs -->
+      <ul class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">Doctors</li>
+      </ul>
+
+      <!-- Section Title & Creation Controls -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">Medical Staff Directory</h1>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage MediCore Solutions clinicians and departments.</p>
+        </div>
+        
+        <% if (user.role === 'admin') { %>
+          <a href="/doctors/new" class="btn btn-primary">+ Add New Clinician</a>
+        <% } %>
+      </div>
+
+      <!-- Advanced Search & Filter Bar -->
+      <form action="/doctors" method="GET" class="search-filter-card">
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <label for="search" class="form-label" style="margin-bottom:0;">Search Staff</label>
+          <input type="text" id="search" name="search" class="form-input" placeholder="Name, Specialization, ID..." value="<%= filters.search || '' %>" style="padding: 0.55rem 0.75rem;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <label for="department" class="form-label" style="margin-bottom:0;">Department</label>
+          <select id="department" name="department" class="form-select" style="padding: 0.55rem 0.75rem;">
+            <option value="">All Departments</option>
+            <% departments.forEach(dep => { %>
+              <option value="<%= dep %>" <%= filters.department === dep ? 'selected' : '' %>><%= dep %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+          <button type="submit" class="btn btn-teal" style="flex: 1; padding: 0.6rem; border-radius: 6px;">Filter Directory</button>
+          <a href="/doctors" class="btn btn-secondary" style="flex: 1; padding: 0.6rem; border-radius: 6px; text-align: center;">Reset</a>
+        </div>
+      </form>
+
+      <!-- Staff Roster Grid -->
+      <section style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <% if (doctors.length > 0) { %>
+          <% doctors.forEach(doc => { %>
+            <div class="stat-card" style="display: block; padding: 1.5rem; animation: cardScaleIn 0.4s ease-out; height: auto;">
+              <!-- Stat Card bottom-bar overrides for clean visual spacing -->
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem;">
+                <div class="profile-avatar-large" style="width: 3.5rem; height: 3.5rem; font-size: 1.3rem; border: 2px solid var(--border-color); margin-bottom: 0;">
+                  <%= doc.fullName.split(' ').slice(-1)[0].charAt(0) %>
+                </div>
+                <span class="avail-badge avail-<%= doc.availability.toLowerCase().replace(' ', '') %>">
+                  <%= doc.availability %>
+                </span>
+              </div>
+
+              <h3 style="font-size: 1.15rem; margin-bottom: 0.25rem;">
+                <a href="/doctors/<%= doc.id %>" style="color: var(--text-primary);"><%= doc.fullName %></a>
+              </h3>
+              <p style="color: var(--primary-teal); font-weight: 600; font-size: 0.85rem; margin-bottom: 0.15rem;"><%= doc.specialization %></p>
+              <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem;"><%= doc.department %></p>
+
+              <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1.25rem;">
+                <div>📞 <%= doc.phone %></div>
+                <div>✉️ <%= doc.email %></div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Roster ID: <%= doc.doctorId %></div>
+              </div>
+
+              <!-- Admin controls -->
+              <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+                <a href="/doctors/<%= doc.id %>" class="btn btn-secondary" style="flex: 1; padding: 0.4rem; font-size: 0.8rem; border-radius: 6px;">Profile</a>
+                
+                <% if (user.role === 'admin') { %>
+                  <a href="/doctors/<%= doc.id %>/edit" class="btn btn-teal" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; border-radius: 6px;">Edit</a>
+                  <button class="btn btn-danger delete-btn-interactive" data-url="/doctors/<%= doc.id %>" data-entity="clinician" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; border-radius: 6px;">
+                    Delete
+                  </button>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color); color: var(--text-muted);">
+            No doctors matched your queries.
+          </div>
+        <% } %>
+      </section>
+
+      <!-- Reusable Footer -->
+      <%- include('partials/footer') %>
+    </main>
+  </div>
+
+</body>
+</html>

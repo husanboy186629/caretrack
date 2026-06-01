@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Navbar -->
+      <%- include('partials/navbar') %>
+
+      <!-- Alert Banners -->
+      <%- include('partials/alerts') %>
+
+      <!-- Breadcrumbs -->
+      <ul class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/doctors">Doctors</a></li>
+        <li class="breadcrumb-item active"><%= isEdit ? 'Edit Clinician' : 'Register Clinician' %></li>
+      </ul>
+
+      <!-- Form Card Container -->
+      <div class="details-card" style="max-width: 750px; margin: 0 auto; animation: cardScaleIn 0.4s ease-out;">
+        <div class="card-title-bar">
+          <h2><%= isEdit ? `Modify Clinician: Dr. ${doctor.fullName}` : 'Register New Clinician' %></h2>
+        </div>
+
+        <form action="<%= isEdit ? `/doctors/${doctor.id}/edit` : '/doctors/new' %>" method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+          
+          <div class="form-group" style="grid-column: 1 / 2;">
+            <label for="doctorId" class="form-label">Doctor ID Reference</label>
+            <input type="text" id="doctorId" name="doctorId" class="form-input" placeholder="e.g. DOC-106" value="<%= doctor.doctorId || '' %>" required <%= isEdit ? 'readonly' : '' %>>
+            <small style="color: var(--text-muted); font-size: 0.75rem;">Unique registration ID inside MediCore roster</small>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / 2;">
+            <label for="availability" class="form-label">Availability Status</label>
+            <select id="availability" name="availability" class="form-select" required>
+              <option value="Available" <%= doctor.availability === 'Available' ? 'selected' : '' %>>Available</option>
+              <option value="On Call" <%= doctor.availability === 'On Call' ? 'selected' : '' %>>On Call</option>
+              <option value="Away" <%= doctor.availability === 'Away' ? 'selected' : '' %>>Away</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="fullName" class="form-label">Full Roster Name</label>
+            <input type="text" id="fullName" name="fullName" class="form-input" placeholder="e.g. Dr. Arthur Pendragon" value="<%= doctor.fullName || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / 2;">
+            <label for="specialization" class="form-label">Clinician Specialization</label>
+            <input type="text" id="specialization" name="specialization" class="form-input" placeholder="e.g. Cardiothoracic Surgery" value="<%= doctor.specialization || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 2 / -1;">
+            <label for="department" class="form-label">Medical Department</label>
+            <input type="text" id="department" name="department" class="form-input" placeholder="e.g. Cardiovascular Sciences" value="<%= doctor.department || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / 2;">
+            <label for="phone" class="form-label">Contact Phone</label>
+            <input type="text" id="phone" name="phone" class="form-input" placeholder="e.g. +1 (555) 123-4567" value="<%= doctor.phone || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 2 / -1;">
+            <label for="email" class="form-label">Clinician Email Address</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="e.g. a.pendragon@medicore.com" value="<%= doctor.email || '' %>" required>
+          </div>
+
+          <!-- Action buttons -->
+          <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1rem;">
+            <a href="/doctors" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+              <%= isEdit ? 'Save Roster Changes' : 'Register Clinician' %>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Reusable Footer -->
+      <%- include('partials/footer') %>
+    </main>
+  </div>
+
+</body>
+</html>

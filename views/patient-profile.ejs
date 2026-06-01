@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Hidden patient ID anchor for javascript AJAX access -->
+  <div id="patient-chart-profile-id" data-id="<%= patient.id %>" style="display: none;"></div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Navbar -->
+      <%- include('partials/navbar') %>
+
+      <!-- Alert Banners -->
+      <%- include('partials/alerts') %>
+
+      <!-- Breadcrumbs -->
+      <ul class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/patients">Patients</a></li>
+        <li class="breadcrumb-item active">Medical Chart</li>
+      </ul>
+
+      <!-- Page title -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">Clinical Patient Chart</h1>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">Comprehensive health record file for <%= patient.fullName %>.</p>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button onclick="window.print()" class="btn btn-secondary" style="border-radius: 6px; padding: 0.5rem 1rem; font-size: 0.85rem;">
+            🖨️ Print Chart
+          </button>
+          
+          <% if (user.role === 'admin' || user.role === 'clinician') { %>
+            <a href="/patients/<%= patient.id %>/edit" class="btn btn-teal" style="border-radius: 6px; padding: 0.5rem 1rem; font-size: 0.85rem;">
+              ✏️ Edit Details
+            </a>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Medical Chart Grid -->
+      <div class="profile-grid">
+        
+        <!-- Left Column: Patient Profile Card -->
+        <div class="profile-card">
+          <% if (patient.profilePicture) { %>
+            <img src="<%= patient.profilePicture %>" alt="Patient Photo" class="profile-avatar-large" style="object-fit: cover;">
+          <% } else { %>
+            <div class="profile-avatar-large">
+              <%= patient.fullName.charAt(0) %>
+            </div>
+          <% } %>
+
+          <h2 style="font-size: 1.35rem; margin-bottom: 0.15rem;"><%= patient.fullName %></h2>
+          <span style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem;">
+            ID Reference: <%= patient.patientId %>
+          </span>
+
+          <table class="profile-details-table">
+            <tbody>
+              <tr>
+                <td>Age</td>
+                <td><strong><%= patient.age %> yrs</strong></td>
+              </tr>
+              <tr>
+                <td>Gender</td>
+                <td><%= patient.gender %></td>
+              </tr>
+              <tr>
+                <td>Phone</td>
+                <td><%= patient.phone %></td>
+              </tr>
+              <tr>
+                <td>Emergency Contact</td>
+                <td style="font-size: 0.85rem; color: var(--text-secondary);"><%= patient.emergencyContact %></td>
+              </tr>
+              <tr>
+                <td>Home Address</td>
+                <td style="font-size: 0.85rem; color: var(--text-secondary);"><%= patient.address %></td>
+              </tr>
+              <tr>
+                <td>Registered</td>
+                <td><%= patient.registrationDate %></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Assigned Doctor segment -->
+          <div style="width: 100%; border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem; text-align: left;">
+            <h4 style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem;">Primary Care Clinician</h4>
+            <% if (patient.doctor) { %>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div class="user-avatar" style="width: 2.25rem; height: 2.25rem; font-size: 0.95rem;">
+                  <%= patient.doctor.fullName.split(' ').slice(-1)[0].charAt(0) %>
+                </div>
+                <div>
+                  <a href="/doctors/<%= patient.doctor.id %>" style="font-size: 0.95rem; font-weight: 600; color: var(--primary-blue);">
+                    Dr. <%= patient.doctor.fullName %>
+                  </a>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary);"><%= patient.doctor.specialization %> &middot; <%= patient.doctor.department %></p>
+                </div>
+              </div>
+            <% } else { %>
+              <span style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">No doctor currently assigned.</span>
+            <% } %>
+          </div>
+
+          <!-- Admin deletion panel -->
+          <% if (user.role === 'admin') { %>
+            <div style="width: 100%; border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
+              <button class="btn btn-danger delete-btn-interactive" data-url="/patients/<%= patient.id %>" data-entity="patient record" style="width: 100%; font-size: 0.85rem; padding: 0.6rem; border-radius: 6px;">
+                Archived Patient File
+              </button>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Right Column: Diagnoses history & additions -->
+        <div class="details-card">
+          <div class="card-title-bar">
+            <h3>Diagnostic Health History</h3>
+            
+            <!-- Adding diagnosis is restricted to Clinicians and Admins. Receptionist is blocked -->
+            <% if (user.role === 'admin' || user.role === 'clinician') { %>
+              <button id="open-add-diagnosis-btn" class="btn btn-teal" style="font-size: 0.8rem; padding: 0.45rem 1rem; border-radius: 6px;">
+                + Add Diagnosis
+              </button>
+            <% } %>
+          </div>
+
+          <div class="table-container">
+            <% if (patient.diagnoses && patient.diagnoses.length > 0) { %>
+              <table class="mrms-table">
+                <thead>
+                  <tr>
+                    <th>Ref ID</th>
+                    <th>ICD-10</th>
+                    <th>Disease / Diagnosis</th>
+                    <th>Severity</th>
+                    <th>Diagnosed</th>
+                    <% if (user.role === 'admin' || user.role === 'clinician') { %>
+                      <th style="text-align: center;">Actions</th>
+                    <% } %>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% patient.diagnoses.forEach(dia => { %>
+                    <tr style="animation: cardScaleIn 0.3s ease-out;">
+                      <td><strong><%= dia.diagnosisId %></strong></td>
+                      <td>
+                        <span style="font-family: monospace; font-size: 0.85rem; background-color: var(--bg-input); padding: 0.15rem 0.35rem; border-radius: 4px; color: var(--text-primary);">
+                          <%= dia.ICDCode %>
+                        </span>
+                      </td>
+                      <td>
+                        <div style="font-weight: 600; color: var(--text-primary);"><%= dia.diseaseName %></div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;"><%= dia.description %></div>
+                      </td>
+                      <td>
+                        <span class="severity-badge severity-<%= dia.severityLevel.toLowerCase() %>">
+                          <%= dia.severityLevel %>
+                        </span>
+                      </td>
+                      <td style="white-space: nowrap;"><%= dia.diagnosisDate %></td>
+                      
+                      <% if (user.role === 'admin' || user.role === 'clinician') { %>
+                        <td style="text-align: center;">
+                          <div style="display: inline-flex; gap: 0.25rem;">
+                            <!-- Edit fetches details via AJAX and opens modal -->
+                            <button class="btn btn-secondary edit-diagnosis-btn" data-id="<%= dia.id %>" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; border-radius: 4px;" title="Edit Diagnosis">
+                              Edit
+                            </button>
+                            <!-- Delete deletes diagnosis record directly -->
+                            <button class="btn btn-danger delete-btn-interactive" data-url="/diagnoses/<%= dia.id %>" data-entity="diagnosis record" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; border-radius: 4px;" title="Delete Record">
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      <% } %>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            <% } else { %>
+              <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+                <svg width="40" height="40" fill="var(--text-muted)" viewBox="0 0 24 24" style="margin-bottom:1rem;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                <p>No diagnosis records logged for this patient. Click "Add Diagnosis" to log healthcare histories.</p>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Reusable Footer -->
+      <%- include('partials/footer') %>
+    </main>
+  </div>
+
+  <!-- DIAGNOSIS MANAGEMENT MODAL (AJAX CONTROLS) -->
+  <% if (user.role === 'admin' || user.role === 'clinician') { %>
+    <div class="modal-overlay" id="diagnosis-modal">
+      <div class="modal-box">
+        
+        <div class="modal-header">
+          <h3 id="modal-title">Record New Diagnosis</h3>
+          <button id="close-diagnosis-modal" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+
+        <form id="diagnosis-form" action="/diagnoses/new" method="POST">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            
+            <div class="form-group">
+              <label for="diagnosisId" class="form-label">Diagnosis Ref ID</label>
+              <input type="text" id="diagnosisId" name="diagnosisId" class="form-input" required readonly>
+            </div>
+
+            <div class="form-group">
+              <label for="severityLevel" class="form-label">Severity Level</label>
+              <select id="severityLevel" name="severityLevel" class="form-select" required>
+                <option value="Low">Low</option>
+                <option value="Moderate">Moderate</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / 2;">
+              <label for="ICDCode" class="form-label">ICD-10 Index Code</label>
+              <input type="text" id="ICDCode" name="ICDCode" class="form-input" placeholder="e.g. E11.9" pattern="^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$" title="Valid ICD-10 formatting required (e.g., E11.9, I10, J45.909)" required>
+              <small style="font-size: 0.7rem; color: var(--text-muted);">Format: Capital Letter + Numbers (e.g. E11.9)</small>
+            </div>
+
+            <div class="form-group" style="grid-column: 2 / -1;">
+              <label for="diagnosisDate" class="form-label">Diagnosis Date</label>
+              <input type="date" id="diagnosisDate" name="diagnosisDate" class="form-input" required>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="diseaseName" class="form-label">Disease / Condition Name</label>
+              <input type="text" id="diseaseName" name="diseaseName" class="form-input" placeholder="e.g. Type 2 Diabetes Mellitus" required>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1; margin-bottom: 0;">
+              <label for="description" class="form-label">Clinical Description & Treatment Plan</label>
+              <textarea id="description" name="description" class="form-input form-textarea" placeholder="Provide clinical details, medications prescribed, or referrals..." required></textarea>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('diagnosis-modal').classList.remove('active')">Cancel</button>
+            <button type="submit" class="btn btn-teal">Save Clinical Entry</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  <% } %>
+
+</body>
+</html>

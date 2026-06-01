@@ -1,0 +1,32 @@
+{
+  "name": "caretrack-clinic",
+  "version": "1.0.0",
+  "description": "CareTrack Clinic - Full Stack Medical Record Management System",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js",
+    "seed": "node utils/seed.js"
+  },
+  "keywords": [
+    "healthcare",
+    "mrms",
+    "mvs",
+    "medical",
+    "records"
+  ],
+  "author": "MediCore Solutions",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.19.0",
+    "firebase": "^12.14.0",
+    "jsonwebtoken": "^9.0.2",
+    "sequelize": "^6.37.3",
+    "sqlite3": "^5.1.7"
+  }
+}

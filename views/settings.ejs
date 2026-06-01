@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Navbar -->
+      <%- include('partials/navbar') %>
+
+      <!-- Alert Banners -->
+      <%- include('partials/alerts') %>
+
+      <!-- Breadcrumbs -->
+      <ul class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">System Settings</li>
+      </ul>
+
+      <!-- Page title -->
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">MediCore System Administration</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Configure CareTrack MRMS services, maintenance states, and reports.</p>
+      </div>
+
+      <!-- Settings Layout Grid -->
+      <div class="dashboard-details" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
+        
+        <!-- Left Panel: Configurations -->
+        <div class="details-card">
+          <div class="card-title-bar">
+            <h3>Clinic Parameters</h3>
+          </div>
+
+          <form action="/settings" method="POST" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            
+            <div class="form-group">
+              <label for="clinicName" class="form-label">Healthcare Facility Name</label>
+              <input type="text" id="clinicName" name="clinicName" class="form-input" value="<%= settings.clinicName %>" required>
+            </div>
+
+            <div class="form-group">
+              <label for="clinicAddress" class="form-label">Clinic Facility Address</label>
+              <input type="text" id="clinicAddress" name="clinicAddress" class="form-input" value="<%= settings.clinicAddress %>" required>
+            </div>
+
+            <div class="form-group">
+              <label for="contactEmail" class="form-label">Primary Administrative Email</label>
+              <input type="email" id="contactEmail" name="contactEmail" class="form-input" value="<%= settings.contactEmail %>" required>
+            </div>
+
+            <div class="form-group">
+              <label for="backupSchedule" class="form-label">Database Backup Schedule</label>
+              <select id="backupSchedule" name="backupSchedule" class="form-select">
+                <option value="Daily" <%= settings.backupSchedule === 'Daily' ? 'selected' : '' %>>Daily Automatic Backups</option>
+                <option value="Weekly" <%= settings.backupSchedule === 'Weekly' ? 'selected' : '' %>>Weekly Consolidated Backups</option>
+                <option value="Monthly" <%= settings.backupSchedule === 'Monthly' ? 'selected' : '' %>>Monthly Archival Backups</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <input type="checkbox" id="systemMaintenance" name="systemMaintenance" style="width: 1.1rem; height: 1.1rem; cursor: pointer;" <%= settings.systemMaintenance === 'Enabled' ? 'checked' : '' %>>
+              <label for="systemMaintenance" class="form-label" style="margin-bottom: 0; cursor: pointer; font-weight: 500;">
+                Enable real-time operational logging
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem; border-radius: 6px;">
+              Save Clinic Settings
+            </button>
+
+          </form>
+        </div>
+
+        <!-- Right Panel: Data Exports -->
+        <div class="details-card">
+          <div class="card-title-bar">
+            <h3>Clinical Report Exports</h3>
+          </div>
+
+          <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Export clinical registries in structured formats. These exports include detailed demography, assigned medical practitioners, and historic diagnoses.
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <!-- Download CSV Widget -->
+            <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 0.15rem;">Export Patient Registry (CSV)</h4>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Ideal for Excel or statistical software ingestion.</p>
+              </div>
+              <a href="/settings/export/csv" class="btn btn-teal" style="font-size: 0.8rem; padding: 0.45rem 1rem; border-radius: 6px;">
+                Download CSV
+              </a>
+            </div>
+
+            <!-- Download JSON Widget -->
+            <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <h4 style="font-size: 0.95rem; margin-bottom: 0.15rem;">Complete Database Export (JSON)</h4>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Contains relational mappings of patients, doctors, and diagnoses.</p>
+              </div>
+              <a href="/settings/export/json" class="btn btn-primary" style="font-size: 0.8rem; padding: 0.45rem 1rem; border-radius: 6px;">
+                Download JSON
+              </a>
+            </div>
+            
+            <div style="border-left: 3px solid var(--primary-teal); background-color: rgba(20, 184, 166, 0.04); padding: 1rem; border-radius: 0 8px 8px 0; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">
+              🛡️ <strong>HIPAA & GDPR Compliance Warning:</strong> Exporting clinical records containing Personal Health Information (PHI) is strictly regulated. Safeguard downloaded exports on local encrypted storage.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Reusable Footer -->
+      <%- include('partials/footer') %>
+    </main>
+  </div>
+
+</body>
+</html>

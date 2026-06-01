@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Navbar -->
+      <%- include('partials/navbar') %>
+
+      <!-- Alert Banners -->
+      <%- include('partials/alerts') %>
+
+      <!-- Breadcrumbs -->
+      <ul class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">Diagnoses</li>
+      </ul>
+
+      <!-- Page Title -->
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">Clinical Diagnosis Directory</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Cross-referencing all recorded patient disease charts and diagnoses.</p>
+      </div>
+
+      <!-- Advanced Search & Filter Bar -->
+      <form action="/diagnoses" method="GET" class="search-filter-card">
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <label for="search" class="form-label" style="margin-bottom:0;">Search Diagnoses</label>
+          <input type="text" id="search" name="search" class="form-input" placeholder="Disease Name, ICD Code, ID..." value="<%= filters.search || '' %>" style="padding: 0.55rem 0.75rem;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <label for="severityLevel" class="form-label" style="margin-bottom:0;">Severity Level</label>
+          <select id="severityLevel" name="severityLevel" class="form-select" style="padding: 0.55rem 0.75rem;">
+            <option value="">All Severities</option>
+            <option value="Low" <%= filters.severityLevel === 'Low' ? 'selected' : '' %>>Low</option>
+            <option value="Moderate" <%= filters.severityLevel === 'Moderate' ? 'selected' : '' %>>Moderate</option>
+            <option value="High" <%= filters.severityLevel === 'High' ? 'selected' : '' %>>High</option>
+            <option value="Critical" <%= filters.severityLevel === 'Critical' ? 'selected' : '' %>>Critical</option>
+          </select>
+        </div>
+
+        <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+          <button type="submit" class="btn btn-teal" style="flex: 1; padding: 0.6rem; border-radius: 6px;">Filter Directory</button>
+          <a href="/diagnoses" class="btn btn-secondary" style="flex: 1; padding: 0.6rem; border-radius: 6px; text-align: center;">Reset</a>
+        </div>
+      </form>
+
+      <!-- Clinical Diagnostic List Card -->
+      <div class="details-card">
+        <div class="table-container">
+          <% if (diagnoses.length > 0) { %>
+            <table class="mrms-table">
+              <thead>
+                <tr>
+                  <th>Ref ID</th>
+                  <th>ICD-10</th>
+                  <th>Disease Name</th>
+                  <th>Patient File</th>
+                  <th>Severity</th>
+                  <th>Date Diagnosed</th>
+                  <th style="text-align: center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% diagnoses.forEach(dia => { %>
+                  <tr style="animation: cardScaleIn 0.3s ease-out;">
+                    <td><strong><%= dia.diagnosisId %></strong></td>
+                    <td>
+                      <span style="font-family: monospace; font-size: 0.85rem; background-color: var(--bg-input); padding: 0.15rem 0.35rem; border-radius: 4px; color: var(--text-primary);">
+                        <%= dia.ICDCode %>
+                      </span>
+                    </td>
+                    <td>
+                      <div style="font-weight: 600; color: var(--text-primary);"><%= dia.diseaseName %></div>
+                      <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;"><%= dia.description %></div>
+                    </td>
+                    <td>
+                      <% if (dia.patient) { %>
+                        <a href="/patients/<%= dia.patient.id %>" style="color: var(--primary-blue); font-weight: 600;">
+                          <%= dia.patient.fullName %>
+                        </a>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Ref: <%= dia.patient.patientId %></p>
+                      <% } else { %>
+                        <span style="color: var(--text-muted);">Archived Patient</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <span class="severity-badge severity-<%= dia.severityLevel.toLowerCase() %>">
+                        <%= dia.severityLevel %>
+                      </span>
+                    </td>
+                    <td><%= dia.diagnosisDate %></td>
+                    <td style="text-align: center;">
+                      <% if (dia.patient) { %>
+                        <a href="/patients/<%= dia.patient.id %>" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 4px;">
+                          View Chart
+                        </a>
+                      <% } else { %>
+                        <button class="btn btn-secondary" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 4px;" disabled>
+                          N/A
+                        </button>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } else { %>
+            <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+              <svg width="45" height="45" fill="var(--text-muted)" viewBox="0 0 24 24" style="margin-bottom:1rem;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+              <p>No diagnoses match the filter criteria.</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Reusable Footer -->
+      <%- include('partials/footer') %>
+    </main>
+  </div>
+
+</body>
+</html>

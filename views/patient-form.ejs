@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Navbar -->
+      <%- include('partials/navbar') %>
+
+      <!-- Alert Banners -->
+      <%- include('partials/alerts') %>
+
+      <!-- Breadcrumbs -->
+      <ul class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/patients">Patients</a></li>
+        <li class="breadcrumb-item active"><%= isEdit ? 'Edit Chart' : 'Register Patient' %></li>
+      </ul>
+
+      <!-- Form Card Container -->
+      <div class="details-card" style="max-width: 750px; margin: 0 auto; animation: cardScaleIn 0.4s ease-out;">
+        <div class="card-title-bar">
+          <h2><%= isEdit ? `Modify Patient Details: ${patient.fullName}` : 'Register New Clinical Patient File' %></h2>
+        </div>
+
+        <form action="<%= isEdit ? `/patients/${patient.id}/edit` : '/patients/new' %>" method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+          
+          <div class="form-group" style="grid-column: 1 / 2;">
+            <label for="patientId" class="form-label">Patient ID Reference</label>
+            <!-- Auto-fill some nice ID on create if empty -->
+            <input type="text" id="patientId" name="patientId" class="form-input" placeholder="e.g. PAT-206" value="<%= patient.patientId || 'PAT-' + Math.floor(200 + Math.random() * 799) %>" required <%= isEdit ? 'readonly' : '' %>>
+            <small style="color: var(--text-muted); font-size: 0.75rem;">Unique registration ID reference</small>
+          </div>
+
+          <div class="form-group" style="grid-column: 2 / -1;">
+            <label for="assignedDoctorId" class="form-label">Primary Care Clinician</label>
+            <select id="assignedDoctorId" name="assignedDoctorId" class="form-select">
+              <option value="">Unassigned / Select Doctor</option>
+              <% doctors.forEach(doc => { %>
+                <option value="<%= doc.id %>" <%= patient.assignedDoctorId == doc.id ? 'selected' : '' %>>
+                  Dr. <%= doc.fullName %> (<%= doc.specialization %>)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="fullName" class="form-label">Patient Full Name</label>
+            <input type="text" id="fullName" name="fullName" class="form-input" placeholder="e.g. Eleanor Vance" value="<%= patient.fullName || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / 2;">
+            <label for="age" class="form-label">Age (Years)</label>
+            <input type="number" id="age" name="age" class="form-input" placeholder="e.g. 35" min="0" max="130" value="<%= patient.age || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 2 / -1;">
+            <label for="gender" class="form-label">Biological Gender</label>
+            <select id="gender" name="gender" class="form-select" required>
+              <option value="" disabled selected>Select biological sex</option>
+              <option value="Male" <%= patient.gender === 'Male' ? 'selected' : '' %>>Male</option>
+              <option value="Female" <%= patient.gender === 'Female' ? 'selected' : '' %>>Female</option>
+              <option value="Other" <%= patient.gender === 'Other' ? 'selected' : '' %>>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / 2;">
+            <label for="phone" class="form-label">Contact Phone</label>
+            <input type="text" id="phone" name="phone" class="form-input" placeholder="e.g. +1 (555) 321-7654" value="<%= patient.phone || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 2 / -1;">
+            <label for="emergencyContact" class="form-label">Emergency Contact Info</label>
+            <input type="text" id="emergencyContact" name="emergencyContact" class="form-input" placeholder="e.g. James Vance (Husband) - +1 (555) 987-1234" value="<%= patient.emergencyContact || '' %>" required>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="address" class="form-label">Physical Home Address</label>
+            <textarea id="address" name="address" class="form-input form-textarea" placeholder="e.g. 456 Emerald Ridge Way, Bellevue, WA 98004" required><%= patient.address || '' %></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1rem;">
+            <a href="/patients" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal">
+              <%= isEdit ? 'Update Health Record' : 'Register Patient Chart' %>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Reusable Footer -->
+      <%- include('partials/footer') %>
+    </main>
+  </div>
+
+</body>
+</html>

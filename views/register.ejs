@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-wrapper">
+
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2-1.1 0-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+        </svg>
+        <span>CareTrack</span>
+      </div>
+      <p class="auth-subtitle">Register CareTrack Clinic Staff Account</p>
+    </div>
+
+    <!-- Alert toast notification -->
+    <%- include('partials/alerts') %>
+
+    <form action="/auth/register" method="POST" id="register-form">
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input type="text" id="username" name="username" class="form-input" placeholder="e.g. jsmith" required minlength="4">
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input type="email" id="email" name="email" class="form-input" placeholder="e.g. j.smith@medicore.com" required autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="role" class="form-label">System Role</label>
+        <select id="role" name="role" class="form-select" required>
+          <option value="" disabled selected>Select system authorization role</option>
+          <option value="admin">Administrator (Full CRUD Access)</option>
+          <option value="clinician">Clinician (Clinical Updates Only)</option>
+          <option value="receptionist">Receptionist (Front-Desk Scheduling Only)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" class="form-input" placeholder="Min. 8 characters" required autocomplete="new-password">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label for="confirmPassword" class="form-label">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" placeholder="Confirm security password" required autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="btn btn-teal" style="width: 100%; height: 2.8rem; font-size: 1rem; border-radius: 8px;">
+        Register Staff Profile
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+      Already have a clinical account? 
+      <a href="/auth/login" style="color: var(--primary-blue); font-weight: 600;">Sign In Instead</a>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

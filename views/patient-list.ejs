@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <%- include('partials/sidebar') %>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Navbar -->
+      <%- include('partials/navbar') %>
+
+      <!-- Alert Banners -->
+      <%- include('partials/alerts') %>
+
+      <!-- Breadcrumbs -->
+      <ul class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">Patients</li>
+      </ul>
+
+      <!-- Section Title & Registration Controls -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">Patient Charts Directory</h1>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage CareTrack patient registries and assigned clinicians.</p>
+        </div>
+        
+        <!-- Any authenticated role is allowed to register patients -->
+        <a href="/patients/new" class="btn btn-teal">+ Register New Patient</a>
+      </div>
+
+      <!-- Advanced Search & Filter Bar -->
+      <form action="/patients" method="GET" class="search-filter-card">
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <label for="search" class="form-label" style="margin-bottom:0;">Search Directory</label>
+          <input type="text" id="search" name="search" class="form-input" placeholder="Name, Patient ID, Phone..." value="<%= filters.search || '' %>" style="padding: 0.55rem 0.75rem;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <label for="gender" class="form-label" style="margin-bottom:0;">Gender</label>
+          <select id="gender" name="gender" class="form-select" style="padding: 0.55rem 0.75rem;">
+            <option value="">All Genders</option>
+            <option value="Male" <%= filters.gender === 'Male' ? 'selected' : '' %>>Male</option>
+            <option value="Female" <%= filters.gender === 'Female' ? 'selected' : '' %>>Female</option>
+            <option value="Other" <%= filters.gender === 'Other' ? 'selected' : '' %>>Other</option>
+          </select>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <label for="doctorId" class="form-label" style="margin-bottom:0;">Assigned Clinician</label>
+          <select id="doctorId" name="doctorId" class="form-select" style="padding: 0.55rem 0.75rem;">
+            <option value="">All Clinicians</option>
+            <% doctors.forEach(doc => { %>
+              <option value="<%= doc.id %>" <%= filters.doctorId == doc.id ? 'selected' : '' %>>Dr. <%= doc.fullName %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- Search Submit and Resets -->
+        <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem;">
+          <a href="/patients" class="btn btn-secondary" style="padding: 0.5rem 1.25rem; font-size: 0.9rem; border-radius: 6px;">Clear Filters</a>
+          <button type="submit" class="btn btn-teal" style="padding: 0.5rem 1.5rem; font-size: 0.9rem; border-radius: 6px;">Filter Patients</button>
+        </div>
+      </form>
+
+      <!-- Patient Data Directory Card -->
+      <div class="details-card">
+        <div class="table-container">
+          <% if (patients.length > 0) { %>
+            <table class="mrms-table">
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Full Name</th>
+                  <th>Age / Sex</th>
+                  <th>Phone Number</th>
+                  <th>Primary Care Clinician</th>
+                  <th>Registration Date</th>
+                  <th style="text-align: center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% patients.forEach(pat => { %>
+                  <tr style="animation: cardScaleIn 0.3s ease-out;">
+                    <td><strong><%= pat.patientId %></strong></td>
+                    <td>
+                      <a href="/patients/<%= pat.id %>" class="table-patient-name" style="font-weight: 600;"><%= pat.fullName %></a>
+                    </td>
+                    <td><%= pat.age %> yrs / <%= pat.gender %></td>
+                    <td><%= pat.phone %></td>
+                    <td>
+                      <% if (pat.doctor) { %>
+                        <a href="/doctors/<%= pat.doctor.id %>" style="color: var(--primary-blue); font-weight: 500;">
+                          Dr. <%= pat.doctor.fullName %>
+                        </a>
+                      <% } else { %>
+                        <span style="color: var(--text-muted); font-style: italic;">Unassigned</span>
+                      <% } %>
+                    </td>
+                    <td><%= pat.registrationDate %></td>
+                    <td style="text-align: center;">
+                      <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
+                        <a href="/patients/<%= pat.id %>" class="btn btn-secondary" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 4px;">View Chart</a>
+                        
+                        <!-- Clinicians and Admins can edit patient charts. Receptionist can register new but not edit existing -->
+                        <% if (user.role === 'admin' || user.role === 'clinician') { %>
+                          <a href="/patients/<%= pat.id %>/edit" class="btn btn-teal" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 4px;">Edit</a>
+                        <% } %>
+
+                        <!-- Strictly Administrator can delete / archive -->
+                        <% if (user.role === 'admin') { %>
+                          <button class="btn btn-danger delete-btn-interactive" data-url="/patients/<%= pat.id %>" data-entity="patient record" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 4px;">
+                            Delete
+                          </button>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } else { %>
+            <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+              <svg width="45" height="45" fill="var(--text-muted)" viewBox="0 0 24 24" style="margin-bottom:1rem;"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              <p>No patients matched the search constraints.</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Reusable Footer -->
+      <%- include('partials/footer') %>
+    </main>
+  </div>
+
+</body>
+</html>

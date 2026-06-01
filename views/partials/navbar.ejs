@@ -1,0 +1,40 @@
+<header class="navbar">
+  <!-- Mobile Sidebar Drawer Trigger -->
+  <button class="menu-toggle" aria-label="Toggle Navigation Drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
+
+  <div class="navbar-title">
+    <span style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">
+      MediCore CareTrack
+    </span>
+  </div>
+
+  <div class="navbar-actions">
+    <!-- Premium Theme Toggler -->
+    <button class="dark-mode-toggle" title="Toggle Appearance Mode">
+      <!-- Icon gets dynamically injected by script depending on state -->
+    </button>
+    
+    <!-- User Profile Dropdown Placeholder -->
+    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
+      <div style="width: 1.75rem; height: 1.75rem; border-radius: 50%; background-color: var(--primary-blue); display: grid; place-items: center; color: white; font-size: 0.85rem; font-weight: 700;">
+        <%= locals.user ? user.username.charAt(0).toUpperCase() : 'U' %>
+      </div>
+      <span style="color: var(--text-secondary); font-weight: 500;">
+        Hello, <strong><%= locals.user ? user.username : 'User' %></strong>
+      </span>
+      <a href="/auth/logout" class="btn btn-secondary btn-icon" title="Sign Out of CareTrack" style="padding: 0.35rem; border-radius: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
