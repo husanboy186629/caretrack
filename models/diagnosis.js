@@ -17,13 +17,13 @@ const Diagnosis = sequelize.define('Diagnosis', {
       notEmpty: { msg: 'Diagnosis ID is required' }
     }
   },
-  ICDCode: {
+  icd_code: {
     type: DataTypes.STRING,
     allowNull: false,
+    field: 'ICDCode',
     validate: {
       notEmpty: { msg: 'ICD Code is required' },
       regexMatch(value) {
-        // Standard ICD-10 pattern check (e.g., A00.0, E11.9, Z00.0)
         if (!/^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$/.test(value)) {
           throw new Error('ICD Code must follow valid ICD-10 formatting (e.g., E11.9 or I10)');
         }
@@ -44,14 +44,15 @@ const Diagnosis = sequelize.define('Diagnosis', {
       notEmpty: { msg: 'Diagnosis description is required' }
     }
   },
-  severityLevel: {
-    type: DataTypes.ENUM('Low', 'Moderate', 'High', 'Critical'),
+  severity: {
+    type: DataTypes.ENUM('Low', 'Medium', 'High'),
     allowNull: false,
     defaultValue: 'Low',
+    field: 'severityLevel',
     validate: {
       isIn: {
-        args: [['Low', 'Moderate', 'High', 'Critical']],
-        msg: 'Severity Level must be Low, Moderate, High, or Critical'
+        args: [['Low', 'Medium', 'High']],
+        msg: 'Severity must be Low, Medium, or High'
       }
     }
   },
@@ -59,6 +60,11 @@ const Diagnosis = sequelize.define('Diagnosis', {
     type: DataTypes.DATEONLY,
     allowNull: false,
     defaultValue: DataTypes.NOW
+  },
+  patient_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    field: 'patientId'
   }
 }, {
   timestamps: true

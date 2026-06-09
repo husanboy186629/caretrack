@@ -90,6 +90,7 @@
       </section>
 
       <!-- Detailed Recent Activities -->
+      <% if (user.role !== 'receptionist') { %>
       <section class="dashboard-details">
         
         <!-- Left: Recent Patients Registered -->
@@ -105,7 +106,7 @@
                 <thead>
                   <tr>
                     <th>Patient ID</th>
-                    <th>Full Name</th>
+                    <th>Name</th>
                     <th>Age</th>
                     <th>Assigned Doctor</th>
                     <th>Registered</th>
@@ -116,12 +117,12 @@
                     <tr>
                       <td><%= p.patientId %></td>
                       <td>
-                        <a href="/patients/<%= p.id %>" class="table-patient-name"><%= p.fullName %></a>
+                        <a href="/patients/<%= p.id %>" class="table-patient-name"><%= p.name %></a>
                       </td>
                       <td><%= p.age %> yrs (<%= p.gender %>)</td>
                       <td>
                         <% if (p.doctor) { %>
-                          Dr. <%= p.doctor.fullName %>
+                          Dr. <%= p.doctor.name %>
                         <% } else { %>
                           <span style="color: var(--text-muted);">Unassigned</span>
                         <% } %>
@@ -139,7 +140,7 @@
           </div>
         </div>
 
-        <!-- Right: Recent Diagnoses / Clinical activity log -->
+        <!-- Right: Recent Clinical Activity -->
         <div class="details-card">
           <div class="card-title-bar">
             <h3>Recent Clinical Activity</h3>
@@ -153,11 +154,11 @@
                   <div class="activity-content">
                     <span class="activity-title">
                       Diagnosis added: <strong><%= dia.diseaseName %></strong> 
-                      <span>for <a href="/patients/<%= dia.patientId %>" style="color: var(--primary-blue); font-weight: 500;"><%= dia.patient ? dia.patient.fullName : 'Patient' %></a></span>
+                      <span>for <a href="/patients/<%= dia.patient_id %>" style="color: var(--primary-blue); font-weight: 500;"><%= dia.patient ? dia.patient.name : 'Patient' %></a></span>
                     </span>
-                    <span class="activity-desc">ICD-10: <%= dia.ICDCode %> &middot; Severity: 
-                      <span class="severity-badge severity-<%= dia.severityLevel.toLowerCase() %>" style="font-size: 0.65rem; padding: 0.1rem 0.4rem;">
-                        <%= dia.severityLevel %>
+                    <span class="activity-desc">ICD-10: <%= dia.icd_code %> &middot; Severity: 
+                      <span class="severity-badge severity-<%= dia.severity.toLowerCase() %>" style="font-size: 0.65rem; padding: 0.1rem 0.4rem;">
+                        <%= dia.severity %>
                       </span>
                     </span>
                     <span class="activity-time"><%= dia.diagnosisDate %></span>
@@ -172,6 +173,23 @@
           </ul>
         </div>
       </section>
+      <% } else { %>
+      <section class="dashboard-details" style="grid-template-columns: 1fr;">
+        <div class="details-card" style="text-align: center; padding: 4rem 2rem; animation: cardScaleIn 0.4s ease-out; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+          <div class="profile-avatar-large" style="width: 4.5rem; height: 4.5rem; font-size: 1.8rem; background-color: var(--primary-blue); color: white; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center;">
+            <%= user.username.charAt(0).toUpperCase() %>
+          </div>
+          <h2 style="font-size: 1.6rem; color: var(--text-primary); margin-bottom: 0.5rem;">Welcome to CareTrack Clinic (for Ibrohim)</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 2rem; max-width: 550px; text-align: center; line-height: 1.6;">
+            As a <strong>Receptionist</strong>, you have access to register new patients and assign them to clinical specialists. You can also view doctor profiles, specialties, and schedules.
+          </p>
+          <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="/patients/new" class="btn btn-teal" style="padding: 0.75rem 1.75rem; border-radius: 8px; font-weight: 600;">+ Register New Patient</a>
+            <a href="/doctors" class="btn btn-primary" style="padding: 0.75rem 1.75rem; border-radius: 8px; font-weight: 600;">View Doctor Directory</a>
+          </div>
+        </div>
+      </section>
+      <% } %>
 
       <!-- Reusable Footer -->
       <%- include('partials/footer') %>

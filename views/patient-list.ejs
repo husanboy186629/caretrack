@@ -59,7 +59,7 @@
           <select id="doctorId" name="doctorId" class="form-select" style="padding: 0.55rem 0.75rem;">
             <option value="">All Clinicians</option>
             <% doctors.forEach(doc => { %>
-              <option value="<%= doc.id %>" <%= filters.doctorId == doc.id ? 'selected' : '' %>>Dr. <%= doc.fullName %></option>
+              <option value="<%= doc.id %>" <%= filters.doctorId == doc.id ? 'selected' : '' %>>Dr. <%= doc.name %></option>
             <% }) %>
           </select>
         </div>
@@ -79,7 +79,7 @@
               <thead>
                 <tr>
                   <th>Patient ID</th>
-                  <th>Full Name</th>
+                  <th>Name</th>
                   <th>Age / Sex</th>
                   <th>Phone Number</th>
                   <th>Primary Care Clinician</th>
@@ -92,14 +92,14 @@
                   <tr style="animation: cardScaleIn 0.3s ease-out;">
                     <td><strong><%= pat.patientId %></strong></td>
                     <td>
-                      <a href="/patients/<%= pat.id %>" class="table-patient-name" style="font-weight: 600;"><%= pat.fullName %></a>
+                      <a href="/patients/<%= pat.id %>" class="table-patient-name" style="font-weight: 600;"><%= pat.name %></a>
                     </td>
                     <td><%= pat.age %> yrs / <%= pat.gender %></td>
                     <td><%= pat.phone %></td>
                     <td>
                       <% if (pat.doctor) { %>
                         <a href="/doctors/<%= pat.doctor.id %>" style="color: var(--primary-blue); font-weight: 500;">
-                          Dr. <%= pat.doctor.fullName %>
+                          Dr. <%= pat.doctor.name %>
                         </a>
                       <% } else { %>
                         <span style="color: var(--text-muted); font-style: italic;">Unassigned</span>

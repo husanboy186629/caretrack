@@ -64,15 +64,14 @@ exports.exportPatientsCSV = async (req, res) => {
       include: [{ model: Doctor, as: 'doctor' }]
     });
 
-    let csvContent = 'Patient ID,Full Name,Age,Gender,Phone,Address,Emergency Contact,Assigned Doctor,Registration Date\n';
+    let csvContent = 'Patient ID,Name,Date of Birth,Gender,Contact Information,Assigned Doctor,Registration Date\n';
 
     patients.forEach(patient => {
-      const docName = patient.doctor ? patient.doctor.fullName : 'None';
-      // Escape commas and double quotes for clean CSV
-      const escapedAddress = `"${patient.address.replace(/"/g, '""')}"`;
-      const escapedContact = `"${patient.emergencyContact.replace(/"/g, '""')}"`;
+      const docName = patient.doctor ? patient.doctor.name : 'None';
+      // Escape double quotes for clean CSV
+      const escapedContactInfo = `"${patient.contact_info.replace(/"/g, '""')}"`;
       
-      csvContent += `${patient.patientId},"${patient.fullName}",${patient.age},${patient.gender},"${patient.phone}",${escapedAddress},${escapedContact},"${docName}",${patient.registrationDate}\n`;
+      csvContent += `${patient.patientId},"${patient.name}",${patient.dob},${patient.gender},${escapedContactInfo},"${docName}",${patient.registrationDate}\n`;
     });
 
     res.setHeader('Content-Type', 'text/csv');

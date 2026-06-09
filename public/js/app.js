@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initToasts();
   initDiagnosisModals();
   initDeleteConfirmations();
+  initLoginAutofill();
 });
 
 // 1. Dark Mode / Theme System
@@ -27,6 +28,33 @@ function initTheme() {
     updateThemeIcon(newTheme);
     
     showToast(`Switched to ${newTheme} mode`, 'success');
+  });
+}
+
+// 7. Login page autofill for default credentials (testing convenience)
+function initLoginAutofill() {
+  const autofillBtns = document.querySelectorAll('.autofill-credential');
+  if (!autofillBtns || autofillBtns.length === 0) return;
+
+  autofillBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const email = btn.getAttribute('data-email') || '';
+      const password = btn.getAttribute('data-password') || '';
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+
+      if (emailInput) {
+        emailInput.value = email;
+        emailInput.focus();
+      }
+      if (passwordInput) {
+        passwordInput.value = password;
+      }
+
+      // Optionally, animate a visual confirmation
+      btn.classList.add('btn-autofilled');
+      setTimeout(() => btn.classList.remove('btn-autofilled'), 900);
+    });
   });
 }
 

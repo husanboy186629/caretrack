@@ -1,6 +1,19 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
+const parseContactInfo = (value) => {
+  const parsed = {
+    phone: '',
+    email: ''
+  };
+
+  if (!value) return parsed;
+  const lines = value.split('\n');
+  parsed.phone = (lines.find((l) => l.startsWith('Phone: ')) || '').replace('Phone: ', '').trim();
+  parsed.email = (lines.find((l) => l.startsWith('Email: ')) || '').replace('Email: ', '').trim();
+  return parsed;
+};
+
 const Doctor = sequelize.define('Doctor', {
   id: {
     type: DataTypes.INTEGER,
@@ -17,18 +30,20 @@ const Doctor = sequelize.define('Doctor', {
       notEmpty: { msg: 'Doctor ID is required' }
     }
   },
-  fullName: {
+  name: {
     type: DataTypes.STRING,
     allowNull: false,
+    field: 'fullName',
     validate: {
       notEmpty: { msg: 'Doctor name is required' }
     }
   },
-  specialization: {
+  specialty: {
     type: DataTypes.STRING,
     allowNull: false,
+    field: 'specialization',
     validate: {
-      notEmpty: { msg: 'Specialization is required' }
+      notEmpty: { msg: 'Specialty is required' }
     }
   },
   department: {
@@ -38,19 +53,28 @@ const Doctor = sequelize.define('Doctor', {
       notEmpty: { msg: 'Department is required' }
     }
   },
+  contact_info: {
+    type: DataTypes.VIRTUAL,
+    get() {
+      const phone = this.getDataValue('phone') || '';
+      const email = this.getDataValue('email') || '';
+      return [`Phone: ${phone}`, `Email: ${email}`].filter(Boolean).join('\n');
+    },
+    set(value) {
+      const parsed = parseContactInfo(value);
+      this.setDataValue('phone', parsed.phone);
+      this.setDataValue('email', parsed.email);
+    }
+  },
   phone: {
     type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      notEmpty: { msg: 'Phone number is required' }
-    }
+    allowNull: false
   },
   email: {
     type: DataTypes.STRING,
     allowNull: false,
     validate: {
-      isEmail: { msg: 'Please enter a valid email address' },
-      notEmpty: { msg: 'Email address is required' }
+      isEmail: { msg: 'Please provide a valid email address' }
     }
   },
   availability: {

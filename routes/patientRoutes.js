@@ -3,9 +3,9 @@ const router = express.Router();
 const patientController = require('../controllers/patientController');
 const { requireAuth, restrictTo } = require('../middleware/authMiddleware');
 
-// View patient lists & patient profile chart (All roles)
-router.get('/', requireAuth, patientController.getPatients);
-router.get('/:id(\\d+)', requireAuth, patientController.getPatientProfile);
+// View patient lists & patient profile chart (Strictly Admin and Clinician)
+router.get('/', requireAuth, restrictTo('admin', 'clinician'), patientController.getPatients);
+router.get('/:id(\\d+)', requireAuth, restrictTo('admin', 'clinician'), patientController.getPatientProfile);
 
 // Register New Patients (Admin, Clinician, Receptionist)
 router.get('/new', requireAuth, restrictTo('admin', 'clinician', 'receptionist'), patientController.getCreatePatient);

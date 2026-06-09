@@ -4,15 +4,15 @@ const { Op } = require('sequelize');
 // GET Doctors List
 exports.getDoctors = async (req, res) => {
   try {
-    const { search, department, specialization } = req.query;
+    const { search, department, specialty } = req.query;
 
     // Build query conditions
     let whereClause = {};
 
     if (search) {
       whereClause[Op.or] = [
-        { fullName: { [Op.like]: `%${search}%` } },
-        { specialization: { [Op.like]: `%${search}%` } },
+        { name: { [Op.like]: `%${search}%` } },
+        { specialty: { [Op.like]: `%${search}%` } },
         { doctorId: { [Op.like]: `%${search}%` } }
       ];
     }
@@ -21,20 +21,20 @@ exports.getDoctors = async (req, res) => {
       whereClause.department = department;
     }
 
-    if (specialization) {
-      whereClause.specialization = specialization;
+    if (specialty) {
+      whereClause.specialty = specialty;
     }
 
     // Fetch doctors matching query
     const doctors = await Doctor.findAll({
       where: whereClause,
-      order: [['fullName', 'ASC']]
+      order: [['name', 'ASC']]
     });
 
     // Extract all unique departments for filters
-    const allDoctorsForDeps = await Doctor.findAll({ attributes: ['department', 'specialization'] });
+    const allDoctorsForDeps = await Doctor.findAll({ attributes: ['department', 'specialty'] });
     const departments = [...new Set(allDoctorsForDeps.map(d => d.department))];
-    const specializations = [...new Set(allDoctorsForDeps.map(d => d.specialization))];
+    const specialties = [...new Set(allDoctorsForDeps.map(d => d.specialty))];
 
     const alert = req.session.alert || null;
     req.session.alert = null;
@@ -44,8 +44,8 @@ exports.getDoctors = async (req, res) => {
       user: req.session.user,
       doctors,
       departments,
-      specializations,
-      filters: { search, department, specialization },
+      specializations: specialties,
+      filters: { search, department, specialization: specialty },
       alert
     });
   } catch (error) {
@@ -74,7 +74,7 @@ exports.getDoctorProfile = async (req, res) => {
     }
 
     res.render('doctor-profile', {
-      title: `${doctor.fullName} - Staff Profile`,
+      title: `${doctor.name} - Staff Profile`,
       user: req.session.user,
       doctor
     });
@@ -102,19 +102,18 @@ exports.getCreateDoctor = (req, res) => {
 // POST Create Doctor
 exports.postCreateDoctor = async (req, res) => {
   try {
-    const { doctorId, fullName, specialization, department, phone, email, availability } = req.body;
+    const { doctorId, name, specialty, department, contact_info, availability } = req.body;
 
     await Doctor.create({
       doctorId,
-      fullName,
-      specialization,
+      name,
+      specialty,
       department,
-      phone,
-      email,
+      contact_info,
       availability
     });
 
-    req.session.alert = { type: 'success', message: `Dr. ${fullName} has been successfully registered.` };
+    req.session.alert = { type: 'success', message: `Dr. ${name} has been successfully registered.` };
     res.redirect('/doctors');
   } catch (error) {
     console.error('Create doctor error:', error);
@@ -148,7 +147,7 @@ exports.getEditDoctor = async (req, res) => {
     }
 
     res.render('doctor-form', {
-      title: `Edit Staff: Dr. ${doctor.fullName}`,
+      title: `Edit Staff: Dr. ${doctor.name}`,
       user: req.session.user,
       doctor,
       isEdit: true,
@@ -169,7 +168,7 @@ exports.postEditDoctor = async (req, res) => {
   let doctorRecord = {};
   try {
     const { id } = req.params;
-    const { doctorId, fullName, specialization, department, phone, email, availability } = req.body;
+    const { doctorId, name, specialty, department, contact_info, availability } = req.body;
 
     const doctor = await Doctor.findByPk(id);
     if (!doctor) {
@@ -182,15 +181,14 @@ exports.postEditDoctor = async (req, res) => {
 
     await doctor.update({
       doctorId,
-      fullName,
-      specialization,
+      name,
+      specialty,
       department,
-      phone,
-      email,
+      contact_info,
       availability
     });
 
-    req.session.alert = { type: 'success', message: `Dr. ${fullName}'s profile has been updated.` };
+    req.session.alert = { type: 'success', message: `Dr. ${name}'s profile has been updated.` };
     res.redirect('/doctors');
   } catch (error) {
     console.error('Edit doctor error:', error);
@@ -201,7 +199,7 @@ exports.postEditDoctor = async (req, res) => {
     }
 
     res.render('doctor-form', {
-      title: `Edit Staff: Dr. ${doctorRecord.fullName}`,
+      title: `Edit Staff: Dr. ${doctorRecord.name}`,
       user: req.session.user,
       doctor: { ...req.body, id },
       isEdit: true,
@@ -221,7 +219,7 @@ exports.deleteDoctor = async (req, res) => {
     }
 
     await doctor.destroy();
-    req.session.alert = { type: 'success', message: `Clinician ${doctor.fullName} deleted successfully.` };
+    req.session.alert = { type: 'success', message: `Clinician ${doctor.name} deleted successfully.` };
     res.json({ success: true, redirectUrl: '/doctors' });
   } catch (error) {
     console.error('Delete doctor error:', error);

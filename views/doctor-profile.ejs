@@ -33,10 +33,10 @@
         <!-- Left Column: Core staff profile details card -->
         <div class="profile-card">
           <div class="profile-avatar-large">
-            <%= doctor.fullName.split(' ').slice(-1)[0].charAt(0) %>
+            <%= doctor.name.split(' ').slice(-1)[0].charAt(0) %>
           </div>
 
-          <h2 style="font-size: 1.4rem; margin-bottom: 0.25rem;"><%= doctor.fullName %></h2>
+          <h2 style="font-size: 1.4rem; margin-bottom: 0.25rem;"><%= doctor.name %></h2>
           <span class="avail-badge avail-<%= doctor.availability.toLowerCase().replace(' ', '') %>" style="margin-bottom: 1.5rem;">
             <%= doctor.availability %>
           </span>
@@ -53,15 +53,11 @@
               </tr>
               <tr>
                 <td>Specialty</td>
-                <td><%= doctor.specialization %></td>
+                <td><%= doctor.specialty %></td>
               </tr>
               <tr>
-                <td>Phone</td>
-                <td><%= doctor.phone %></td>
-              </tr>
-              <tr>
-                <td>Email</td>
-                <td style="word-break: break-all;"><%= doctor.email %></td>
+                <td>Contact Info</td>
+                <td style="white-space: pre-line;"><%= doctor.contact_info %></td>
               </tr>
               <tr>
                 <td>Registered</td>
@@ -92,7 +88,7 @@
                 <thead>
                   <tr>
                     <th>Patient ID</th>
-                    <th>Full Name</th>
+                    <th>Name</th>
                     <th>Age</th>
                     <th>Gender</th>
                     <th>Phone</th>
@@ -104,7 +100,7 @@
                     <tr>
                       <td><%= pat.patientId %></td>
                       <td>
-                        <a href="/patients/<%= pat.id %>" class="table-patient-name"><%= pat.fullName %></a>
+                        <a href="/patients/<%= pat.id %>" class="table-patient-name"><%= pat.name %></a>
                       </td>
                       <td><%= pat.age %> yrs</td>
                       <td><%= pat.gender %></td>
@@ -119,7 +115,7 @@
             <% } else { %>
               <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
                 <svg width="40" height="40" fill="var(--text-muted)" viewBox="0 0 24 24" style="margin-bottom: 1rem;"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                <p>No patients currently assigned to Dr. <%= doctor.fullName.split(' ').slice(-1)[0] %>.</p>
+                <p>No patients currently assigned to Dr. <%= doctor.name.split(' ').slice(-1)[0] %>.</p>
               </div>
             <% } %>
           </div>

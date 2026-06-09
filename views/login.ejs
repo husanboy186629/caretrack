@@ -38,9 +38,17 @@
       </button>
     </form>
 
-    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
-      Need access credentials? 
-      <a href="/auth/register" style="color: var(--primary-blue); font-weight: 600;">Request Registration</a>
+    <!-- Quick default credentials for testing: click to autofill -->
+    <div style="text-align: center; margin-top: 1.25rem; font-size: 0.9rem; color: var(--text-secondary);">
+      <div style="margin-bottom:0.5rem;">Quick login (click to autofill):</div>
+      <div style="display:flex; gap:0.5rem; justify-content:center; margin-bottom:0.75rem;">
+        <button type="button" class="btn btn-light autofill-credential" data-email="admin@medicore.com" data-password="password123">Administrator</button>
+        <button type="button" class="btn btn-light autofill-credential" data-email="doctor.smith@medicore.com" data-password="password123">Clinician</button>
+        <button type="button" class="btn btn-light autofill-credential" data-email="frontdesk@medicore.com" data-password="password123">Receptionist</button>
+      </div>
+      <div>
+        Need access credentials? <a href="/auth/register" style="color: var(--primary-blue); font-weight: 600;">Request Registration</a>
+      </div>
     </div>
   </div>
 

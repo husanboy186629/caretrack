@@ -34,7 +34,7 @@
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
         <div>
           <h1 style="font-size: 1.8rem; margin-bottom: 0.25rem;">Clinical Patient Chart</h1>
-          <p style="color: var(--text-secondary); font-size: 0.95rem;">Comprehensive health record file for <%= patient.fullName %>.</p>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">Comprehensive health record file for <%= patient.name %>.</p>
         </div>
         
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -59,11 +59,11 @@
             <img src="<%= patient.profilePicture %>" alt="Patient Photo" class="profile-avatar-large" style="object-fit: cover;">
           <% } else { %>
             <div class="profile-avatar-large">
-              <%= patient.fullName.charAt(0) %>
+              <%= patient.name.charAt(0) %>
             </div>
           <% } %>
 
-          <h2 style="font-size: 1.35rem; margin-bottom: 0.15rem;"><%= patient.fullName %></h2>
+          <h2 style="font-size: 1.35rem; margin-bottom: 0.15rem;"><%= patient.name %></h2>
           <span style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem;">
             ID Reference: <%= patient.patientId %>
           </span>
@@ -103,13 +103,13 @@
             <% if (patient.doctor) { %>
               <div style="display: flex; align-items: center; gap: 0.75rem;">
                 <div class="user-avatar" style="width: 2.25rem; height: 2.25rem; font-size: 0.95rem;">
-                  <%= patient.doctor.fullName.split(' ').slice(-1)[0].charAt(0) %>
+                  <%= patient.doctor.name.split(' ').slice(-1)[0].charAt(0) %>
                 </div>
                 <div>
                   <a href="/doctors/<%= patient.doctor.id %>" style="font-size: 0.95rem; font-weight: 600; color: var(--primary-blue);">
-                    Dr. <%= patient.doctor.fullName %>
+                    Dr. <%= patient.doctor.name %>
                   </a>
-                  <p style="font-size: 0.8rem; color: var(--text-secondary);"><%= patient.doctor.specialization %> &middot; <%= patient.doctor.department %></p>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary);"><%= patient.doctor.specialty %> &middot; <%= patient.doctor.department %></p>
                 </div>
               </div>
             <% } else { %>
@@ -161,7 +161,7 @@
                       <td><strong><%= dia.diagnosisId %></strong></td>
                       <td>
                         <span style="font-family: monospace; font-size: 0.85rem; background-color: var(--bg-input); padding: 0.15rem 0.35rem; border-radius: 4px; color: var(--text-primary);">
-                          <%= dia.ICDCode %>
+                          <%= dia.icd_code %>
                         </span>
                       </td>
                       <td>
@@ -169,8 +169,8 @@
                         <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;"><%= dia.description %></div>
                       </td>
                       <td>
-                        <span class="severity-badge severity-<%= dia.severityLevel.toLowerCase() %>">
-                          <%= dia.severityLevel %>
+                        <span class="severity-badge severity-<%= dia.severity.toLowerCase() %>">
+                          <%= dia.severity %>
                         </span>
                       </td>
                       <td style="white-space: nowrap;"><%= dia.diagnosisDate %></td>
@@ -228,18 +228,17 @@
             </div>
 
             <div class="form-group">
-              <label for="severityLevel" class="form-label">Severity Level</label>
-              <select id="severityLevel" name="severityLevel" class="form-select" required>
+              <label for="severity" class="form-label">Severity Level</label>
+              <select id="severity" name="severity" class="form-select" required>
                 <option value="Low">Low</option>
-                <option value="Moderate">Moderate</option>
+                <option value="Medium">Medium</option>
                 <option value="High">High</option>
-                <option value="Critical">Critical</option>
               </select>
             </div>
 
             <div class="form-group" style="grid-column: 1 / 2;">
-              <label for="ICDCode" class="form-label">ICD-10 Index Code</label>
-              <input type="text" id="ICDCode" name="ICDCode" class="form-input" placeholder="e.g. E11.9" pattern="^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$" title="Valid ICD-10 formatting required (e.g., E11.9, I10, J45.909)" required>
+              <label for="icd_code" class="form-label">ICD-10 Index Code</label>
+              <input type="text" id="icd_code" name="icd_code" class="form-input" placeholder="e.g. E11.9" pattern="^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$" title="Valid ICD-10 formatting required (e.g., E11.9, I10, J45.909)" required>
               <small style="font-size: 0.7rem; color: var(--text-muted);">Format: Capital Letter + Numbers (e.g. E11.9)</small>
             </div>
 

@@ -4,20 +4,20 @@ const { Op } = require('sequelize');
 // GET Clinic-wide Diagnosis List
 exports.getDiagnoses = async (req, res) => {
   try {
-    const { search, severityLevel } = req.query;
+    const { search, severity } = req.query;
 
     let whereClause = {};
 
     if (search) {
       whereClause[Op.or] = [
         { diseaseName: { [Op.like]: `%${search}%` } },
-        { ICDCode: { [Op.like]: `%${search}%` } },
+        { icd_code: { [Op.like]: `%${search}%` } },
         { diagnosisId: { [Op.like]: `%${search}%` } }
       ];
     }
 
-    if (severityLevel) {
-      whereClause.severityLevel = severityLevel;
+    if (severity) {
+      whereClause.severity = severity;
     }
 
     const diagnoses = await Diagnosis.findAll({
@@ -33,7 +33,7 @@ exports.getDiagnoses = async (req, res) => {
       title: 'Diagnosis Directory - CareTrack Clinic',
       user: req.session.user,
       diagnoses,
-      filters: { search, severityLevel },
+      filters: { search, severity },
       alert
     });
   } catch (error) {
@@ -48,9 +48,9 @@ exports.getDiagnoses = async (req, res) => {
 // POST Create Diagnosis
 exports.postCreateDiagnosis = async (req, res) => {
   try {
-    const { patientId, diagnosisId, ICDCode, diseaseName, description, severityLevel, diagnosisDate } = req.body;
+    const { patientId, diagnosisId, icd_code, diseaseName, description, severity, diagnosisDate } = req.body;
 
-    if (!patientId || !diagnosisId || !ICDCode || !diseaseName || !description) {
+    if (!patientId || !diagnosisId || !icd_code || !diseaseName || !description) {
       return res.status(400).json({ success: false, message: 'All fields are required.' });
     }
 
@@ -61,12 +61,12 @@ exports.postCreateDiagnosis = async (req, res) => {
 
     const diagnosis = await Diagnosis.create({
       diagnosisId,
-      ICDCode,
+      icd_code,
       diseaseName,
       description,
-      severityLevel,
+      severity,
       diagnosisDate: diagnosisDate || undefined,
-      patientId
+      patient_id: patientId
     });
 
     req.session.alert = { type: 'success', message: `Successfully added diagnosis: ${diseaseName}.` };
@@ -100,7 +100,7 @@ exports.getDiagnosisById = async (req, res) => {
 exports.postEditDiagnosis = async (req, res) => {
   try {
     const { id } = req.params;
-    const { diagnosisId, ICDCode, diseaseName, description, severityLevel, diagnosisDate } = req.body;
+    const { diagnosisId, icd_code, diseaseName, description, severity, diagnosisDate } = req.body;
 
     const diagnosis = await Diagnosis.findByPk(id);
     if (!diagnosis) {
@@ -109,10 +109,10 @@ exports.postEditDiagnosis = async (req, res) => {
 
     await diagnosis.update({
       diagnosisId,
-      ICDCode,
+      icd_code,
       diseaseName,
       description,
-      severityLevel,
+      severity,
       diagnosisDate
     });
 
@@ -138,7 +138,7 @@ exports.deleteDiagnosis = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Diagnosis not found.' });
     }
 
-    const patientId = diagnosis.patientId;
+    const patientId = diagnosis.patient_id;
     await diagnosis.destroy();
 
     req.session.alert = { type: 'success', message: `Diagnosis: ${diagnosis.diseaseName} successfully deleted.` };

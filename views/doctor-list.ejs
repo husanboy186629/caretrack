@@ -69,7 +69,7 @@
               <!-- Stat Card bottom-bar overrides for clean visual spacing -->
               <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem;">
                 <div class="profile-avatar-large" style="width: 3.5rem; height: 3.5rem; font-size: 1.3rem; border: 2px solid var(--border-color); margin-bottom: 0;">
-                  <%= doc.fullName.split(' ').slice(-1)[0].charAt(0) %>
+                  <%= doc.name.split(' ').slice(-1)[0].charAt(0) %>
                 </div>
                 <span class="avail-badge avail-<%= doc.availability.toLowerCase().replace(' ', '') %>">
                   <%= doc.availability %>
@@ -77,15 +77,14 @@
               </div>
 
               <h3 style="font-size: 1.15rem; margin-bottom: 0.25rem;">
-                <a href="/doctors/<%= doc.id %>" style="color: var(--text-primary);"><%= doc.fullName %></a>
+                <a href="/doctors/<%= doc.id %>" style="color: var(--text-primary);"><%= doc.name %></a>
               </h3>
-              <p style="color: var(--primary-teal); font-weight: 600; font-size: 0.85rem; margin-bottom: 0.15rem;"><%= doc.specialization %></p>
+              <p style="color: var(--primary-teal); font-weight: 600; font-size: 0.85rem; margin-bottom: 0.15rem;"><%= doc.specialty %></p>
               <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem;"><%= doc.department %></p>
 
               <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1.25rem;">
-                <div>📞 <%= doc.phone %></div>
-                <div>✉️ <%= doc.email %></div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Roster ID: <%= doc.doctorId %></div>
+                <div style="white-space: pre-line;">📇 <%= doc.contact_info %></div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Roster ID: <%= doc.doctorId %></div>
               </div>
 
               <!-- Admin controls -->

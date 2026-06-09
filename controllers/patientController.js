@@ -10,9 +10,9 @@ exports.getPatients = async (req, res) => {
 
     if (search) {
       whereClause[Op.or] = [
-        { fullName: { [Op.like]: `%${search}%` } },
+        { name: { [Op.like]: `%${search}%` } },
         { patientId: { [Op.like]: `%${search}%` } },
-        { phone: { [Op.like]: `%${search}%` } }
+        { contact_info: { [Op.like]: `%${search}%` } }
       ];
     }
 
@@ -21,16 +21,16 @@ exports.getPatients = async (req, res) => {
     }
 
     if (doctorId) {
-      whereClause.assignedDoctorId = doctorId;
+      whereClause.doctor_id = doctorId;
     }
 
     const patients = await Patient.findAll({
       where: whereClause,
       include: [{ model: Doctor, as: 'doctor' }],
-      order: [['fullName', 'ASC']]
+      order: [['name', 'ASC']]
     });
 
-    const doctors = await Doctor.findAll({ order: [['fullName', 'ASC']] });
+    const doctors = await Doctor.findAll({ order: [['name', 'ASC']] });
 
     const alert = req.session.alert || null;
     req.session.alert = null;
@@ -76,7 +76,7 @@ exports.getPatientProfile = async (req, res) => {
     req.session.alert = null;
 
     res.render('patient-profile', {
-      title: `${patient.fullName} - Medical Chart`,
+      title: `${patient.name} - Medical Chart`,
       user: req.session.user,
       patient,
       alert
@@ -93,7 +93,7 @@ exports.getPatientProfile = async (req, res) => {
 // GET Create Patient Form
 exports.getCreatePatient = async (req, res) => {
   try {
-    const doctors = await Doctor.findAll({ order: [['fullName', 'ASC']] });
+    const doctors = await Doctor.findAll({ order: [['name', 'ASC']] });
     res.render('patient-form', {
       title: 'Register New Patient - CareTrack Clinic',
       user: req.session.user,
@@ -116,22 +116,26 @@ exports.getCreatePatient = async (req, res) => {
 exports.postCreatePatient = async (req, res) => {
   let doctors = [];
   try {
-    doctors = await Doctor.findAll({ order: [['fullName', 'ASC']] });
-    const { patientId, fullName, age, gender, phone, address, emergencyContact, assignedDoctorId } = req.body;
+    doctors = await Doctor.findAll({ order: [['name', 'ASC']] });
+    const { patientId, name, dob, gender, phone, address, emergencyContact, doctor_id } = req.body;
+
+    const contact_info = `Phone: ${phone}\nAddress: ${address}\nEmergency Contact: ${emergencyContact}`;
 
     await Patient.create({
       patientId,
-      fullName,
-      age,
+      name,
+      dob,
       gender,
-      phone,
-      address,
-      emergencyContact,
-      assignedDoctorId: assignedDoctorId || null
+      contact_info,
+      doctor_id: doctor_id || null
     });
 
-    req.session.alert = { type: 'success', message: `Patient ${fullName} registered successfully.` };
-    res.redirect('/patients');
+    req.session.alert = { type: 'success', message: `Patient ${name} registered successfully.` };
+    if (req.session.user && req.session.user.role === 'receptionist') {
+      res.redirect('/dashboard');
+    } else {
+      res.redirect('/patients');
+    }
   } catch (error) {
     console.error('Create patient error:', error);
 
@@ -156,7 +160,7 @@ exports.getEditPatient = async (req, res) => {
   try {
     const { id } = req.params;
     const patient = await Patient.findByPk(id);
-    const doctors = await Doctor.findAll({ order: [['fullName', 'ASC']] });
+    const doctors = await Doctor.findAll({ order: [['name', 'ASC']] });
 
     if (!patient) {
       return res.status(404).render('error', {
@@ -166,7 +170,7 @@ exports.getEditPatient = async (req, res) => {
     }
 
     res.render('patient-form', {
-      title: `Edit Patient Chart: ${patient.fullName}`,
+      title: `Edit Patient Chart: ${patient.name}`,
       user: req.session.user,
       patient,
       doctors,
@@ -189,7 +193,7 @@ exports.postEditPatient = async (req, res) => {
   let patientRecord = {};
   try {
     const { id } = req.params;
-    doctors = await Doctor.findAll({ order: [['fullName', 'ASC']] });
+    doctors = await Doctor.findAll({ order: [['name', 'ASC']] });
 
     const patient = await Patient.findByPk(id);
     if (!patient) {
@@ -200,20 +204,20 @@ exports.postEditPatient = async (req, res) => {
     }
     patientRecord = patient;
 
-    const { patientId, fullName, age, gender, phone, address, emergencyContact, assignedDoctorId } = req.body;
+    const { patientId, name, dob, gender, phone, address, emergencyContact, doctor_id } = req.body;
+
+    const contact_info = `Phone: ${phone}\nAddress: ${address}\nEmergency Contact: ${emergencyContact}`;
 
     await patient.update({
       patientId,
-      fullName,
-      age,
+      name,
+      dob,
       gender,
-      phone,
-      address,
-      emergencyContact,
-      assignedDoctorId: assignedDoctorId || null
+      contact_info,
+      doctor_id: doctor_id || null
     });
 
-    req.session.alert = { type: 'success', message: `Patient chart for ${fullName} updated.` };
+    req.session.alert = { type: 'success', message: `Patient chart for ${name} updated.` };
     res.redirect(`/patients/${id}`);
   } catch (error) {
     console.error('Edit patient error:', error);
@@ -224,7 +228,7 @@ exports.postEditPatient = async (req, res) => {
     }
 
     res.render('patient-form', {
-      title: `Edit Patient Chart: ${patientRecord.fullName}`,
+      title: `Edit Patient Chart: ${patientRecord.name}`,
       user: req.session.user,
       patient: { ...req.body, id },
       doctors,
@@ -245,7 +249,7 @@ exports.deletePatient = async (req, res) => {
     }
 
     await patient.destroy();
-    req.session.alert = { type: 'success', message: `Patient file for ${patient.fullName} successfully archived.` };
+    req.session.alert = { type: 'success', message: `Patient file for ${patient.name} successfully archived.` };
     res.json({ success: true, redirectUrl: '/patients' });
   } catch (error) {
     console.error('Delete patient error:', error);
